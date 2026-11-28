@@ -32,10 +32,12 @@ const createProject = async (req, res) => {
     // Verify manager exists and has Manager (or Admin) role
     const manager = await User.findById(resolvedManagerId);
     if (!manager || !["Manager", "Admin"].includes(manager.role)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid manager selected",
-      });
+      return res.status(400).json({ success: false, message: "Invalid manager selected" });
+    }
+
+    // A Manager may only assign another Manager as project manager — not an Admin
+    if (req.user.role === "Manager" && manager.role === "Admin") {
+      return res.status(403).json({ success: false, message: "Managers cannot assign an Admin as project manager" });
     }
 
     const project = await Project.create({
@@ -75,13 +77,13 @@ const updateProject = async (req, res) => {
     if (deadline) project.deadline = deadline;
     if (status) project.status = status;
     if (managerId) {
-      // Verify manager exists and has Manager (or Admin) role
       const manager = await User.findById(managerId);
       if (!manager || !["Manager", "Admin"].includes(manager.role)) {
-        return res.status(400).json({
-          success: false,
-          message: "Invalid manager selected",
-        });
+        return res.status(400).json({ success: false, message: "Invalid manager selected" });
+      }
+      // A Manager may not reassign the project to an Admin
+      if (req.user.role === "Manager" && manager.role === "Admin") {
+        return res.status(403).json({ success: false, message: "Managers cannot assign an Admin as project manager" });
       }
       project.managerId = managerId;
     }

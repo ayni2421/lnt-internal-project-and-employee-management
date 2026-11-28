@@ -93,16 +93,23 @@ const Dashboard = () => {
   const fetchManagers = async () => {
     try {
       const token = localStorage.getItem("authToken");
+      const currentUserRole = (() => {
+        try { return JSON.parse(localStorage.getItem("authUser") || "null")?.role; }
+        catch { return ""; }
+      })();
+      const isAdmin = currentUserRole === "Admin";
+
       const [resM, resA] = await Promise.all([
         fetch("http://localhost:5000/api/users?role=Manager", { headers: { Authorization: `Bearer ${token}` } }),
-        fetch("http://localhost:5000/api/users?role=Admin",   { headers: { Authorization: `Bearer ${token}` } }),
+        isAdmin
+          ? fetch("http://localhost:5000/api/users?role=Admin", { headers: { Authorization: `Bearer ${token}` } })
+          : Promise.resolve({ json: async () => ({ success: true, users: [] }) }),
       ]);
       const [dataM, dataA] = await Promise.all([resM.json(), resA.json()]);
-      const managersList = [
+      setManagers([
         ...(dataM?.success && Array.isArray(dataM.users) ? dataM.users : []),
         ...(dataA?.success && Array.isArray(dataA.users) ? dataA.users : []),
-      ];
-      setManagers(managersList);
+      ]);
     } catch (err) {
       console.error("Error fetching managers:", err);
       setManagers([]);
