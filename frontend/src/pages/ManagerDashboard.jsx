@@ -8,6 +8,7 @@ import {
   X,
   PlusCircle,
 } from "lucide-react";
+import { STATUS_LABEL, STATUS_BG, STATUS_DOT, PRIORITY_LABEL } from "../utils/taskUtils";
 
 const ManagerDashboard = () => {
   const [authUser, setAuthUser] = useState(null);
@@ -312,14 +313,6 @@ const ManagerDashboard = () => {
     return 0;
   };
 
-  const statusLabel = (status) => {
-    const value = (status || "").toString().toLowerCase();
-    if (value === "todo" || value === "pending") return "To Do";
-    if (value === "in_progress" || value === "in progress") return "In Progress";
-    if (value === "done" || value === "completed") return "Completed";
-    return status;
-  };
-
   const todayTasks = tasks
     .slice()
     .sort((a, b) => {
@@ -331,22 +324,7 @@ const ManagerDashboard = () => {
     })
     .slice(0, 3);
 
-  const statusColor = (status) => {
-    const value = (status || "").toString().toLowerCase();
-    if (value === "todo" || value === "pending") return "bg-slate-50 text-slate-700";
-    if (value === "in_progress" || value === "in progress") return "bg-blue-50 text-blue-600";
-    if (value === "done" || value === "completed") return "bg-green-50 text-green-600";
-    return "bg-slate-50 text-slate-700";
-  };
-
-  const priorityLabel = (priority) => {
-    const value = (priority || "").toString().toLowerCase();
-    if (value === "urgent") return "Urgent";
-    if (value === "high") return "High Priority";
-    if (value === "medium") return "Medium Priority";
-    if (value === "low") return "Low Priority";
-    return "Normal";
-  };
+  const priorityLabel = (priority) => PRIORITY_LABEL[(priority || "medium").toLowerCase()] || "Normal";
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans">
@@ -434,13 +412,7 @@ const ManagerDashboard = () => {
                     <div>
                       <div className="flex items-center gap-3 mb-1">
                         <div
-                          className={`w-2 h-2 rounded-full ${
-                            task.status?.toString().toLowerCase().includes("done")
-                              ? "bg-green-500"
-                              : task.status?.toString().toLowerCase().includes("in_progress") || task.status?.toString().toLowerCase().includes("in progress")
-                              ? "bg-blue-500"
-                              : "bg-red-500"
-                          }`}
+                          className={`w-2 h-2 rounded-full ${STATUS_DOT[task.status] || STATUS_DOT.todo}`}
                         />
                         <span className="text-slate-700 font-medium">
                           {task.title || "Untitled task"}
@@ -451,8 +423,8 @@ const ManagerDashboard = () => {
                         {priorityLabel(task.priority)}
                       </p>
                     </div>
-                    <span className={`px-3 py-1 text-xs font-black uppercase tracking-widest rounded-lg ${statusColor(task.status)}`}>
-                      {statusLabel(task.status)}
+                    <span className={`px-3 py-1 text-xs font-black uppercase tracking-widest rounded-lg ${STATUS_BG[task.status] || STATUS_BG.todo}`}>
+                      {STATUS_LABEL[task.status] || task.status}
                     </span>
                   </div>
                 ))

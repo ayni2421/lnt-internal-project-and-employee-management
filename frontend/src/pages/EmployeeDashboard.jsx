@@ -7,6 +7,7 @@ import {
   Target,
   TrendingUp,
 } from "lucide-react";
+import { STATUS_LABEL, STATUS_DOT, STATUS_BADGE } from "../utils/taskUtils";
 
 const EmployeeDashboard = () => {
   const navigate = useNavigate();
@@ -144,13 +145,7 @@ const EmployeeDashboard = () => {
                   >
                     <div className="flex items-center gap-4">
                       <div
-                        className={`w-3 h-3 rounded-full ${
-                          task.status === "done"
-                            ? "bg-emerald-500"
-                            : task.status === "in_progress"
-                              ? "bg-blue-500"
-                              : "bg-amber-500"
-                        }`}
+                        className={`w-3 h-3 rounded-full ${STATUS_DOT[task.status] || STATUS_DOT.todo}`}
                       ></div>
                       <div>
                         <p className="font-bold text-slate-800 text-lg group-hover:text-cyan-600 transition-colors">
@@ -163,15 +158,9 @@ const EmployeeDashboard = () => {
                     </div>
                     <div className="text-right">
                       <span
-                        className={`px-4 py-1.5 text-xs font-black uppercase tracking-widest rounded-xl border-2 ${
-                          task.status === "done"
-                            ? "bg-emerald-50 text-emerald-600 border-emerald-100"
-                            : task.status === "in_progress"
-                              ? "bg-blue-50 text-blue-600 border-blue-100"
-                              : "bg-amber-50 text-amber-600 border-amber-100"
-                        }`}
+                        className={`px-4 py-1.5 text-xs font-black uppercase tracking-widest rounded-xl border-2 ${STATUS_BADGE[task.status] || STATUS_BADGE.todo}`}
                       >
-                        {task.status || "todo"}
+                        {STATUS_LABEL[task.status] || task.status}
                       </span>
                     </div>
                   </div>

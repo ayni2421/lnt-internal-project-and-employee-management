@@ -15,6 +15,7 @@ import {
   User,
   Calendar,
 } from "lucide-react";
+import { STATUS_LABEL, STATUS_BADGE, PRIORITY_BADGE } from "../utils/taskUtils";
 
 // Get current user from localStorage
 const getCurrentUser = () => {
@@ -41,27 +42,11 @@ const checkTaskAccess = (userRole, task, userName, currentUserId) => {
   return task.assignedTo === userName || task.assignedToId === currentUserId;
 };
 
-const PRIORITY_STYLES = {
-  high:   "bg-red-100 text-red-700",
-  High:   "bg-red-100 text-red-700",
-  medium: "bg-amber-100 text-amber-700",
-  Medium: "bg-amber-100 text-amber-700",
-  low:    "bg-slate-100 text-slate-600",
-  Low:    "bg-slate-100 text-slate-600",
-  urgent: "bg-red-200 text-red-800",
-};
+const PRIORITY_STYLES = PRIORITY_BADGE;
 
-const STATUS_STYLES = {
-  todo: "bg-slate-100 text-slate-600",
-  in_progress: "bg-amber-100 text-amber-700",
-  done: "bg-emerald-100 text-emerald-700",
-};
+const STATUS_STYLES = STATUS_BADGE;
 
-const STATUS_LABELS = {
-  todo: "To Do",
-  in_progress: "In Progress",
-  done: "Done",
-};
+const STATUS_LABELS = STATUS_LABEL;
 
 const TaskDetails = () => {
   const { id } = useParams();

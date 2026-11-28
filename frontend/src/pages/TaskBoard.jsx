@@ -7,6 +7,7 @@ import {
   updateTask as apiUpdateTask,
   updateTaskStatus,
 } from "../services/taskService";
+import { STATUS_LABEL, STATUS_DOT, PRIORITY_BADGE } from "../utils/taskUtils";
 import {
   Plus,
   Filter,
@@ -33,26 +34,18 @@ const canMoveTask = (role, taskAssignedTo, currentUserName) => {
 };
 
 const COLUMNS = [
-  { id: "todo", label: "To Do" },
-  { id: "in_progress", label: "In Progress" },
-  { id: "done", label: "Done" },
+  { id: "todo",        label: STATUS_LABEL.todo },
+  { id: "in_progress", label: STATUS_LABEL.in_progress },
+  { id: "done",        label: STATUS_LABEL.done },
 ];
 
 const COL_STYLE = {
-  todo:        { dot: "bg-slate-400",   badge: "bg-slate-100 text-slate-600",   border: "border-t-slate-400" },
-  in_progress: { dot: "bg-blue-500",    badge: "bg-blue-100 text-blue-700",     border: "border-t-blue-500" },
-  done:        { dot: "bg-emerald-500", badge: "bg-emerald-100 text-emerald-700", border: "border-t-emerald-500" },
+  todo:        { dot: STATUS_DOT.todo,        badge: "bg-slate-100 text-slate-600",   border: "border-t-slate-400" },
+  in_progress: { dot: STATUS_DOT.in_progress, badge: "bg-blue-100 text-blue-700",     border: "border-t-blue-500" },
+  done:        { dot: STATUS_DOT.done,        badge: "bg-emerald-100 text-emerald-700", border: "border-t-emerald-500" },
 };
 
-const PRIORITY_STYLE = {
-  high:   "bg-red-100 text-red-700",
-  High:   "bg-red-100 text-red-700",
-  medium: "bg-amber-100 text-amber-700",
-  Medium: "bg-amber-100 text-amber-700",
-  low:    "bg-slate-100 text-slate-500",
-  Low:    "bg-slate-100 text-slate-500",
-  urgent: "bg-red-200 text-red-800",
-};
+const PRIORITY_STYLE = PRIORITY_BADGE;
 
 // ── Modal is defined OUTSIDE the component so it never remounts on re-render ──
 const TaskModal = ({ title, form, onChange, onSubmit, onClose, submitLabel, projects, users, userRole, currentUserId }) => (
