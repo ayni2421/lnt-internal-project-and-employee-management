@@ -1,5 +1,6 @@
 const User = require("../models/User");
 const bcrypt = require("bcryptjs");
+const { createAuditLog } = require("../utils/auditHelper");
 
 const ROLES = ["Admin", "Manager", "Employee", "Intern"];
 const PRIVILEGED_ROLES = ["Admin", "Manager"];
@@ -65,6 +66,15 @@ const createUser = async (req, res) => {
       mustChangePassword: true,
     });
 
+    await createAuditLog({
+      performedBy: req.user.id,
+      action: "USER_CREATED",
+      targetId: user._id,
+      targetType: "User",
+      details: { name: user.name, email: user.email, role: user.role },
+      ipAddress: req.ip,
+    });
+
     res.status(201).json({
       success: true,
       message: "User created successfully",
@@ -114,10 +124,34 @@ const updateUser = async (req, res) => {
     if (name) user.name = name;
     if (email) user.email = email.toLowerCase();
     // Only Admins may change roles (and only to a valid role)
+    const oldRole = user.role;
     if (role && req.user.role === "Admin") user.role = role;
     if (typeof isActive === "boolean") user.isActive = isActive;
 
     await user.save();
+
+    // Audit: role change
+    if (role && req.user.role === "Admin" && role !== oldRole) {
+      await createAuditLog({
+        performedBy: req.user.id,
+        action: "ROLE_CHANGED",
+        targetId: user._id,
+        targetType: "User",
+        details: { name: user.name, email: user.email, oldRole, newRole: user.role },
+        ipAddress: req.ip,
+      });
+    }
+    // Audit: activation / deactivation
+    if (typeof isActive === "boolean") {
+      await createAuditLog({
+        performedBy: req.user.id,
+        action: isActive ? "USER_ACTIVATED" : "USER_DEACTIVATED",
+        targetId: user._id,
+        targetType: "User",
+        details: { name: user.name, email: user.email, isActive },
+        ipAddress: req.ip,
+      });
+    }
 
     res.json({
       success: true,
@@ -144,6 +178,14 @@ const deleteUser = async (req, res) => {
     }
     user.isActive = false;
     await user.save();
+    await createAuditLog({
+      performedBy: req.user.id,
+      action: "USER_DEACTIVATED",
+      targetId: user._id,
+      targetType: "User",
+      details: { name: user.name, email: user.email },
+      ipAddress: req.ip,
+    });
     res.json({ success: true, message: "User deactivated successfully" });
   } catch (error) {
     res.status(500).json({ message: "Server error" });
@@ -171,6 +213,16 @@ const resetPassword = async (req, res) => {
     await user.save();
     // Log temp password server-side only — never expose it in the API response
     console.log(`[Password Reset] Temp password for ${user.email}: ${tempPassword}`);
+
+    await createAuditLog({
+      performedBy: req.user.id,
+      action: "PASSWORD_RESET",
+      targetId: user._id,
+      targetType: "User",
+      details: { name: user.name, email: user.email, resetBy: req.user.email },
+      ipAddress: req.ip,
+    });
+
     res.json({
       success: true,
       message: "Password reset successfully. The temporary password has been logged server-side.",

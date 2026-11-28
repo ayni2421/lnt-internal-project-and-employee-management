@@ -11,6 +11,7 @@ const notificationRoutes = require("./routes/notificationRoutes");
 const dashboardRoutes = require("./routes/dashboardRoutes");
 const logRoutes = require("./routes/logRoutes");
 const userStatusRoutes = require("./routes/userStatusRoutes");
+const auditLogRoutes  = require("./routes/auditLogRoutes");
 
 const app = express();
 
@@ -58,6 +59,7 @@ app.use("/api/notifications", notificationRoutes);
 app.use("/api/logs", logRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/users", userStatusRoutes);
+app.use("/api/audit-logs", auditLogRoutes);
 
 // ========================
 // ✅ HEALTH CHECK ROUTE

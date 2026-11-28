@@ -3,6 +3,7 @@ const Project = require("../models/Project");
 const Task = require("../models/task");
 const Comment = require("../models/comment");
 const User = require("../models/User");
+const { createAuditLog } = require("../utils/auditHelper");
 
 // POST /api/projects - Create a new project
 const createProject = async (req, res) => {
@@ -114,6 +115,15 @@ const deleteProject = async (req, res) => {
     await Comment.deleteMany({ task: { $in: taskIds } });
     await Task.deleteMany({ project: project._id });
     await project.deleteOne();
+
+    await createAuditLog({
+      performedBy: req.user.id,
+      action: "PROJECT_DELETED",
+      targetId: project._id,
+      targetType: "Project",
+      details: { title: project.title },
+      ipAddress: req.ip,
+    });
 
     res.json({
       success: true,

@@ -1,6 +1,7 @@
 const Task = require("../models/task");
 const Comment = require("../models/comment");
-const Notification = require("../models/notification"); // ✅ added
+const Notification = require("../models/notification");
+const { createAuditLog } = require("../utils/auditHelper");
 
 // Who may change a task: managers/admins (every field), or the assignee (status only).
 const getTaskPermissions = (user, task) => {
@@ -150,6 +151,15 @@ const deleteTask = async (req, res) => {
 
     await Comment.deleteMany({ task: task._id });
     await task.deleteOne();
+
+    await createAuditLog({
+      performedBy: req.user.id,
+      action: "TASK_DELETED",
+      targetId: task._id,
+      targetType: "Task",
+      details: { title: task.title, project: task.project },
+      ipAddress: req.ip,
+    });
 
     res.json({ success: true, message: "Task deleted successfully" });
   } catch (error) {
