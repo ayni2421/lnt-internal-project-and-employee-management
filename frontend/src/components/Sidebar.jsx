@@ -12,6 +12,7 @@ import {
   Check,
   Menu,
   X,
+  ShieldAlert,
 } from "lucide-react";
 
 const API_BASE_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
@@ -83,6 +84,11 @@ const Sidebar = () => {
             to: "/register",
             label: "Register User",
             icon: <UserPlus size={18} />,
+          },
+          {
+            to: "/audit-log",
+            label: "Audit Log",
+            icon: <ShieldAlert size={18} />,
           },
         ]
       : []),

@@ -26,6 +26,7 @@ import TaskDetails from "./pages/TaskDetails";
 import Profile from "./pages/Profile";
 import PasswordReset from "./pages/PasswordReset";
 import ChangePassword from "./pages/ChangePassword";
+import AuditLog from "./pages/AuditLog";
 
 // --- HELPERS ---
 const getStoredUser = () => {
@@ -240,6 +241,15 @@ function App() {
           />
 
           <Route path="/reset-password" element={<PasswordReset />} />
+
+          <Route
+            path="/audit-log"
+            element={
+              <AdminRoute>
+                <AuditLog />
+              </AdminRoute>
+            }
+          />
 
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
