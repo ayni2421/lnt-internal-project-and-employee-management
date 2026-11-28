@@ -6,6 +6,7 @@ import {
   Target,
   CheckCircle,
   X,
+  PlusCircle,
 } from "lucide-react";
 
 const ManagerDashboard = () => {
@@ -361,6 +362,22 @@ const ManagerDashboard = () => {
             <p className="text-slate-500 font-bold mt-1">
               Team execution and delivery overview
             </p>
+          </div>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setShowProjectModal(true)}
+              className="px-5 py-2.5 bg-cyan-600 text-white font-black rounded-xl hover:bg-cyan-700 transition-all shadow-lg shadow-cyan-100 flex items-center gap-2"
+            >
+              <PlusCircle size={18} />
+              New Project
+            </button>
+            <button
+              onClick={() => setShowTaskModal(true)}
+              className="px-5 py-2.5 bg-slate-900 text-white font-black rounded-xl hover:bg-blue-700 transition-all flex items-center gap-2"
+            >
+              <PlusCircle size={18} />
+              Assign Task
+            </button>
           </div>
         </div>
         {/* STATS GRID */}
