@@ -67,17 +67,17 @@ const ProjectDetails = () => {
   };
 
   const fetchManagers = async (token) => {
-    const res = await fetch("http://localhost:5000/api/users?role=Manager", {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    const data = await res.json();
-    if (data?.success && Array.isArray(data.users)) {
-      setManagers(data.users);
-    } else if (Array.isArray(data)) {
-      setManagers(data);
-    } else {
-      setManagers([]);
-    }
+    // Fetch both Manager and Admin roles so either can be assigned as project manager
+    const [resM, resA] = await Promise.all([
+      fetch("http://localhost:5000/api/users?role=Manager", { headers: { Authorization: `Bearer ${token}` } }),
+      fetch("http://localhost:5000/api/users?role=Admin",   { headers: { Authorization: `Bearer ${token}` } }),
+    ]);
+    const [dataM, dataA] = await Promise.all([resM.json(), resA.json()]);
+    const managers = [
+      ...(dataM?.success && Array.isArray(dataM.users) ? dataM.users : []),
+      ...(dataA?.success && Array.isArray(dataA.users) ? dataA.users : []),
+    ];
+    setManagers(managers);
   };
 
   const fetchAssignableUsers = async (token) => {
@@ -745,7 +745,7 @@ const ProjectDetails = () => {
                     <option value="">Select a manager...</option>
                     {managers.map((m) => (
                       <option key={m._id} value={m._id}>
-                        {m.name} ({m.email})
+                        {m.name} — {m.role}
                       </option>
                     ))}
                   </select>

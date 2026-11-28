@@ -93,21 +93,15 @@ const Dashboard = () => {
   const fetchManagers = async () => {
     try {
       const token = localStorage.getItem("authToken");
-      const response = await fetch(
-        "http://localhost:5000/api/users?role=Manager",
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        },
-      );
-      const data = await response.json();
-
-      let managersList = [];
-      if (data.success && Array.isArray(data.users)) {
-        managersList = data.users;
-      } else if (Array.isArray(data)) {
-        managersList = data;
-      }
-
+      const [resM, resA] = await Promise.all([
+        fetch("http://localhost:5000/api/users?role=Manager", { headers: { Authorization: `Bearer ${token}` } }),
+        fetch("http://localhost:5000/api/users?role=Admin",   { headers: { Authorization: `Bearer ${token}` } }),
+      ]);
+      const [dataM, dataA] = await Promise.all([resM.json(), resA.json()]);
+      const managersList = [
+        ...(dataM?.success && Array.isArray(dataM.users) ? dataM.users : []),
+        ...(dataA?.success && Array.isArray(dataA.users) ? dataA.users : []),
+      ];
       setManagers(managersList);
     } catch (err) {
       console.error("Error fetching managers:", err);
@@ -498,7 +492,7 @@ const Dashboard = () => {
                   <option value="">Select a manager...</option>
                   {managers.map((manager) => (
                     <option key={manager._id} value={manager._id}>
-                      {manager.name}
+                      {manager.name} — {manager.role}
                     </option>
                   ))}
                 </select>
