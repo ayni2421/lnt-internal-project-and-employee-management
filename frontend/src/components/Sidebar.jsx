@@ -35,6 +35,14 @@ const Sidebar = () => {
     }
   }, []);
 
+  // Auto-fetch notifications on mount so the badge shows immediately
+  useEffect(() => {
+    fetchNotifications();
+    // Refresh every 30 seconds
+    const interval = setInterval(fetchNotifications, 30000);
+    return () => clearInterval(interval);
+  }, []);
+
   const fetchNotifications = async () => {
     try {
       const token = localStorage.getItem("authToken");
