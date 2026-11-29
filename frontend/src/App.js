@@ -7,6 +7,9 @@ import {
   useLocation,
 } from "react-router-dom";
 
+// Auth context
+import { useAuth } from "./context/AuthContext";
+
 // Components
 import Sidebar from "./components/Sidebar";
 
@@ -28,61 +31,43 @@ import PasswordReset from "./pages/PasswordReset";
 import ChangePassword from "./pages/ChangePassword";
 import AuditLog from "./pages/AuditLog";
 
-// --- HELPERS ---
-const getStoredUser = () => {
-  try {
-    const stored = localStorage.getItem("authUser");
-    if (!stored) return null;
-    return JSON.parse(stored);
-  } catch (error) {
-    return null;
-  }
-};
-
 // --- AUTH GUARDS ---
 const ProtectedRoute = ({ children }) => {
-  const token = localStorage.getItem("authToken");
-  const user = getStoredUser();
+  const { token, user } = useAuth();
   if (!token || !user) return <Navigate to="/login" replace />;
   return children;
 };
 
 const AdminRoute = ({ children }) => {
-  const user = getStoredUser();
-  const role = user?.role?.toLowerCase().trim();
-  if (role !== "admin") return <Navigate to="/dashboard" replace />;
+  const { user } = useAuth();
+  if (user?.role?.toLowerCase() !== "admin") return <Navigate to="/dashboard" replace />;
   return children;
 };
 
 const ManagerRoute = ({ children }) => {
-  const user = getStoredUser();
-  const role = user?.role?.toLowerCase().trim();
-  if (role !== "manager" && role !== "admin") {
-    return <Navigate to="/dashboard" replace />;
-  }
+  const { user } = useAuth();
+  const role = user?.role?.toLowerCase();
+  if (role !== "manager" && role !== "admin") return <Navigate to="/dashboard" replace />;
   return children;
 };
 
 const EmployeeRoute = ({ children }) => {
-  const user = getStoredUser();
-  const role = user?.role?.toLowerCase().trim();
-  if (role !== "employee" && role !== "manager" && role !== "admin") {
-    return <Navigate to="/dashboard" replace />;
-  }
+  const { user } = useAuth();
+  const role = user?.role?.toLowerCase();
+  if (!["employee", "manager", "admin"].includes(role)) return <Navigate to="/dashboard" replace />;
   return children;
 };
 
 const InternRoute = ({ children }) => {
-  const user = getStoredUser();
-  const role = user?.role?.toLowerCase().trim();
-  if (!role) return <Navigate to="/dashboard" replace />;
+  const { user } = useAuth();
+  if (!user?.role) return <Navigate to="/dashboard" replace />;
   return children;
 };
 
-// --- LAYOUT WRAPPER (Static Sidebar Logic) ---
+// --- LAYOUT WRAPPER ---
 const Layout = ({ children }) => {
   const location = useLocation();
-  const token = localStorage.getItem("authToken");
+  const { token } = useAuth();
   const hideSidebar =
     location.pathname === "/" ||
     location.pathname === "/login" ||
@@ -104,21 +89,14 @@ const Layout = ({ children }) => {
 
 // --- DASHBOARD ROUTER ---
 const RoleBasedDashboard = () => {
-  const user = getStoredUser();
-  if (!user || !user.role) return <Navigate to="/login" replace />;
-  const role = user.role.toLowerCase().trim();
-
-  switch (role) {
-    case "admin":
-      return <Dashboard />;
-    case "manager":
-      return <ManagerDashboard />;
-    case "employee":
-      return <EmployeeDashboard />;
-    case "intern":
-      return <InternDashboard />;
-    default:
-      return <InternDashboard />;
+  const { user } = useAuth();
+  if (!user?.role) return <Navigate to="/login" replace />;
+  switch (user.role.toLowerCase()) {
+    case "admin":    return <Dashboard />;
+    case "manager":  return <ManagerDashboard />;
+    case "employee": return <EmployeeDashboard />;
+    case "intern":   return <InternDashboard />;
+    default:         return <InternDashboard />;
   }
 };
 
@@ -130,126 +108,23 @@ function App() {
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<Login />} />
-
-          <Route
-            path="/register"
-            element={
-              <ManagerRoute>
-                <Register />
-              </ManagerRoute>
-            }
-          />
-
-          <Route
-            path="/dashboard"
-            element={
-              <ProtectedRoute>
-                <RoleBasedDashboard />
-              </ProtectedRoute>
-            }
-          />
-
-          <Route
-            path="/admin/dashboard"
-            element={
-              <AdminRoute>
-                <Dashboard />
-              </AdminRoute>
-            }
-          />
-          <Route
-            path="/manager/dashboard"
-            element={
-              <ManagerRoute>
-                <ManagerDashboard />
-              </ManagerRoute>
-            }
-          />
-          <Route
-            path="/employee/dashboard"
-            element={
-              <EmployeeRoute>
-                <EmployeeDashboard />
-              </EmployeeRoute>
-            }
-          />
-          <Route
-            path="/intern/dashboard"
-            element={
-              <InternRoute>
-                <InternDashboard />
-              </InternRoute>
-            }
-          />
-
-          <Route
-            path="/users"
-            element={
-              <ManagerRoute>
-                <UserList />
-              </ManagerRoute>
-            }
-          />
-          <Route
-            path="/projects"
-            element={
-              <ProtectedRoute>
-                <ProjectsList />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/projects/:id"
-            element={
-              <ProtectedRoute>
-                <ProjectDetails />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/tasks"
-            element={
-              <ProtectedRoute>
-                <TaskBoard />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/tasks/:id"
-            element={
-              <ProtectedRoute>
-                <TaskDetails />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/profile"
-            element={
-              <ProtectedRoute>
-                <Profile />
-              </ProtectedRoute>
-            }
-          />
-
-          <Route
-            path="/change-password"
-            element={
-              <ProtectedRoute>
-                <ChangePassword />
-              </ProtectedRoute>
-            }
-          />
-
           <Route path="/reset-password" element={<PasswordReset />} />
 
-          <Route
-            path="/audit-log"
-            element={
-              <AdminRoute>
-                <AuditLog />
-              </AdminRoute>
-            }
-          />
+          <Route path="/register" element={<ManagerRoute><Register /></ManagerRoute>} />
+          <Route path="/dashboard" element={<ProtectedRoute><RoleBasedDashboard /></ProtectedRoute>} />
+          <Route path="/admin/dashboard"    element={<AdminRoute><Dashboard /></AdminRoute>} />
+          <Route path="/manager/dashboard"  element={<ManagerRoute><ManagerDashboard /></ManagerRoute>} />
+          <Route path="/employee/dashboard" element={<EmployeeRoute><EmployeeDashboard /></EmployeeRoute>} />
+          <Route path="/intern/dashboard"   element={<InternRoute><InternDashboard /></InternRoute>} />
+
+          <Route path="/users"        element={<ManagerRoute><UserList /></ManagerRoute>} />
+          <Route path="/projects"     element={<ProtectedRoute><ProjectsList /></ProtectedRoute>} />
+          <Route path="/projects/:id" element={<ProtectedRoute><ProjectDetails /></ProtectedRoute>} />
+          <Route path="/tasks"        element={<ProtectedRoute><TaskBoard /></ProtectedRoute>} />
+          <Route path="/tasks/:id"    element={<ProtectedRoute><TaskDetails /></ProtectedRoute>} />
+          <Route path="/profile"      element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+          <Route path="/change-password" element={<ProtectedRoute><ChangePassword /></ProtectedRoute>} />
+          <Route path="/audit-log"    element={<AdminRoute><AuditLog /></AdminRoute>} />
 
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>

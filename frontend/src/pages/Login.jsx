@@ -7,27 +7,18 @@ import {
   LockKeyhole,
   Mail,
 } from "lucide-react";
-
-const API_BASE_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
+import { useAuth } from "../context/AuthContext";
+import API_BASE_URL from "../config/api";
 
 const Login = () => {
   const navigate = useNavigate();
-  const [formData, setFormData] = useState({
-    email: "",
-    password: "",
-  });
-  const [status, setStatus] = useState({
-    loading: false,
-    error: "",
-    success: "",
-  });
+  const { login } = useAuth();
+  const [formData, setFormData] = useState({ email: "", password: "" });
+  const [status, setStatus] = useState({ loading: false, error: "", success: "" });
 
   const handleChange = (event) => {
     const { name, value } = event.target;
-    setFormData((current) => ({
-      ...current,
-      [name]: value,
-    }));
+    setFormData((current) => ({ ...current, [name]: value }));
   };
 
   const handleSubmit = async (event) => {
@@ -35,7 +26,6 @@ const Login = () => {
     setStatus({ loading: true, error: "", success: "" });
 
     try {
-      // Real API call for all logins - no mock fallbacks
       const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -44,20 +34,13 @@ const Login = () => {
 
       const data = await response.json();
 
-      if (!response.ok) {
-        throw new Error(data.message || "Invalid credentials.");
-      }
+      if (!response.ok) throw new Error(data.message || "Invalid credentials.");
 
-      localStorage.setItem("authToken", data.token);
-      localStorage.setItem("authUser", JSON.stringify(data.user));
+      // Store via AuthContext (also writes to localStorage)
+      login(data.user, data.token);
 
-      setStatus({
-        loading: false,
-        error: "",
-        success: `Welcome back, ${data.user.name}.`,
-      });
+      setStatus({ loading: false, error: "", success: `Welcome back, ${data.user.name}.` });
 
-      // ROLE BASED ROUTING - Use the unified dashboard route
       setTimeout(() => {
         navigate(data.user?.mustChangePassword ? "/change-password" : "/dashboard");
       }, 800);
@@ -65,9 +48,6 @@ const Login = () => {
       setStatus({ loading: false, error: error.message, success: "" });
     }
   };
-
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-cyan-50 text-slate-900 overflow-hidden">
       {/* Enhanced Animated Background */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -right-40 w-96 h-96 bg-gradient-to-r from-cyan-400 to-blue-500/20 rounded-full blur-3xl animate-pulse"></div>

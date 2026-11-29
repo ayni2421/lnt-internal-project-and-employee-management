@@ -1,8 +1,8 @@
 import React, { useState } from "react";
+import API_BASE_URL from "../config/api";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ShieldPlus, UserPlus } from "lucide-react";
 
-const API_BASE_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
 
 const getCurrentRole = () => {
   try {

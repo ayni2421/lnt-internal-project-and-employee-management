@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import API_BASE_URL from "../config/api";
 import { useNavigate } from "react-router-dom";
 import { Layers, Loader2, ArrowRight, Trash2, Pencil } from "lucide-react";
 
@@ -28,8 +29,8 @@ const ProjectsList = () => {
         storedUser?.role === "Admin" || storedUser?.role === "Manager";
       // Employees/Interns can only read the projects they belong to
       const endpoint = isElevated
-        ? "http://localhost:5000/api/projects"
-        : "http://localhost:5000/api/projects/assigned";
+        ? `${API_BASE_URL}/api/projects`
+        : `${API_BASE_URL}/api/projects/assigned`;
       const response = await fetch(endpoint, {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -57,7 +58,7 @@ const ProjectsList = () => {
       return;
     try {
       const token = localStorage.getItem("authToken");
-      const response = await fetch(`http://localhost:5000/api/projects/${id}`, {
+      const response = await fetch(`${API_BASE_URL}/api/projects/${id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });

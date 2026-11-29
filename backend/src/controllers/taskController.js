@@ -50,12 +50,22 @@ const createTask = async (req, res) => {
 
     await task.save();
 
-    // ✅ CREATE NOTIFICATION (TASK CREATED / ASSIGNED)
+    // Create DB notification
     await Notification.create({
       user: assignedTo,
       message: `New task assigned: ${task.title}`,
       type: "TASK_ASSIGNED",
     });
+
+    // Emit real-time socket event to assignee's room
+    const io = req.app.get("io");
+    if (io) {
+      io.to(assignedTo.toString()).emit("notification", {
+        message: `New task assigned: ${task.title}`,
+        type: "TASK_ASSIGNED",
+        createdAt: new Date(),
+      });
+    }
 
     res.status(201).json({
       success: true,
@@ -126,13 +136,15 @@ const updateTask = async (req, res) => {
         message: `Task updated: ${task.title}`,
         type: "TASK_UPDATED",
       });
+      const io = req.app.get("io");
+      if (io) io.to(task.assignedTo.toString()).emit("notification", {
+        message: `Task updated: ${task.title}`,
+        type: "TASK_UPDATED",
+        createdAt: new Date(),
+      });
     }
 
-    res.json({
-      success: true,
-      message: "Task updated successfully",
-      task,
-    });
+    res.json({ success: true, message: "Task updated successfully", task });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -220,13 +232,15 @@ const updateTaskStatus = async (req, res) => {
         message: `Task status updated: ${task.title}`,
         type: "TASK_UPDATED",
       });
+      const io = req.app.get("io");
+      if (io) io.to(task.assignedTo.toString()).emit("notification", {
+        message: `Task status updated: ${task.title}`,
+        type: "TASK_UPDATED",
+        createdAt: new Date(),
+      });
     }
 
-    res.json({
-      success: true,
-      message: "Task status updated successfully",
-      task,
-    });
+    res.json({ success: true, message: "Task status updated successfully", task });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Users, Search, UserPlus, Edit, KeyRound, Power } from "lucide-react";
 
-const API_BASE_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
 
 const ROLE_STYLES = {
   Admin: "bg-purple-100 text-purple-700",

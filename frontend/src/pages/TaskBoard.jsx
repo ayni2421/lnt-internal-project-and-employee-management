@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import API_BASE_URL from "../config/api";
 import { useNavigate } from "react-router-dom";
 import { getProjects } from "../services/projectService";
 import {
@@ -186,7 +187,7 @@ const TaskBoard = () => {
       setProjects(projectList);
       try {
         const token = localStorage.getItem("authToken");
-        const res = await fetch("http://localhost:5000/api/users", {
+        const res = await fetch(`${API_BASE_URL}/api/users`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         const data = await res.json();

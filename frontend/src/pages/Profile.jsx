@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import API_BASE_URL from "../config/api";
 import { useNavigate } from "react-router-dom";
 import {
   User, Mail, Shield, Target, CheckCircle2,
@@ -30,7 +31,7 @@ const Profile = () => {
       try {
         setLoading(true);
         const token = localStorage.getItem("authToken");
-        const res = await fetch("http://localhost:5000/api/dashboard/my-dashboard", {
+        const res = await fetch(`${API_BASE_URL}/api/dashboard/my-dashboard`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         const data = await res.json();

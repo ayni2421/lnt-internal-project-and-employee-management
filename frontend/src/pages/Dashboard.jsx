@@ -1,18 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  LayoutDashboard,
-  Briefcase,
-  Users,
-  PlusCircle,
-  CheckSquare,
-  CheckCircle,
-  User,
-  Eye,
-  Edit,
-  X,
-  Loader2,
+  LayoutDashboard, Briefcase, Users, PlusCircle,
+  CheckSquare, CheckCircle, User, Eye, Edit, X, Loader2,
 } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+import API_BASE_URL from "../config/api";
+import { TaskStatusPie, TasksPerUserBar, ProjectProgressBar } from "../components/DashboardCharts";
 
 const StatCard = ({ title, value, icon, color, bg, trend }) => (
   <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6 hover:shadow-xl transition-all duration-300">
@@ -38,15 +32,12 @@ const StatCard = ({ title, value, icon, color, bg, trend }) => (
 
 const Dashboard = () => {
   const navigate = useNavigate();
-  const [user, setUser] = useState(null);
+  const { user, token } = useAuth();
   const [projects, setProjects] = useState([]);
+  const [tasksPerUser, setTasksPerUser] = useState([]);
   const [stats, setStats] = useState({
-    totalProjects: 0,
-    totalTasks: 0,
-    completedTasks: 0,
-    pendingTasks: 0,
-    inProgressTasks: 0,
-    completionRate: 0,
+    totalProjects: 0, totalTasks: 0, completedTasks: 0,
+    pendingTasks: 0, inProgressTasks: 0, completionRate: 0,
   });
   const [managers, setManagers] = useState([]);
   const [showModal, setShowModal] = useState(false);
@@ -62,26 +53,15 @@ const Dashboard = () => {
   
   const fetchProjects = async () => {
     try {
-      const token = localStorage.getItem("authToken");
-      const currentUser = JSON.parse(localStorage.getItem("authUser") || "null");
-      
-      // Use different endpoint based on user role
-      let endpoint = "http://localhost:5000/api/projects";
-      if (currentUser && (currentUser.role === "Employee" || currentUser.role === "Intern")) {
-        endpoint = "http://localhost:5000/api/projects/assigned";
-      }
-      
-      const response = await fetch(endpoint, {
+      // Admin sees all projects
+      const response = await fetch(`${API_BASE_URL}/api/projects`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await response.json();
-
       if (response.ok && data.success) {
-        // Handle both single project and array of projects
-        const projectsData = data.projects || (data.project ? [data.project] : []);
+        const projectsData = data.projects || [];
         setProjects(Array.isArray(projectsData) ? projectsData : []);
       } else {
-        console.error("Failed to load projects:", data);
         setProjects([]);
       }
     } catch (err) {
@@ -92,8 +72,7 @@ const Dashboard = () => {
 
   const fetchManagers = async () => {
     try {
-      const token = localStorage.getItem("authToken");
-      const res = await fetch("http://localhost:5000/api/users?role=Manager", {
+      const res = await fetch(`${API_BASE_URL}/api/users?role=Manager`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
@@ -106,45 +85,41 @@ const Dashboard = () => {
 
   const fetchStats = async () => {
     try {
-      const token = localStorage.getItem("authToken");
-      const response = await fetch(
-        "http://localhost:5000/api/dashboard/stats",
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        },
-      );
+      const response = await fetch(`${API_BASE_URL}/api/dashboard/stats`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
       const data = await response.json();
-
-      if (response.ok && data.success && data.stats) {
-        setStats(data.stats);
-      }
+      if (response.ok && data.success && data.stats) setStats(data.stats);
     } catch (err) {
       console.error("Error fetching dashboard stats:", err);
+    }
+  };
+
+  const fetchTasksPerUser = async () => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/dashboard/tasks-per-user`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await response.json();
+      if (response.ok && data.success) setTasksPerUser(data.tasksPerUser || []);
+    } catch (err) {
+      console.error("Error fetching tasks per user:", err);
     }
   };
 
   const handleCreate = async () => {
     try {
       setIsSubmitting(true);
-      const token = localStorage.getItem("authToken");
-      const response = await fetch("http://localhost:5000/api/projects", {
+      const response = await fetch(`${API_BASE_URL}/api/projects`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify(newProject),
       });
       const data = await response.json();
 
       if (response.ok && data.success) {
         setShowModal(false);
-        setNewProject({
-          title: "",
-          description: "",
-          managerId: "",
-          deadline: "",
-        });
+        setNewProject({ title: "", description: "", managerId: "", deadline: "" });
         setErrors({});
         await fetchProjects();
       } else {
@@ -158,16 +133,10 @@ const Dashboard = () => {
   };
 
   useEffect(() => {
-    try {
-      const storedUser = JSON.parse(localStorage.getItem("authUser") || "null");
-      setUser(storedUser);
-    } catch (error) {
-      setUser(null);
-    }
-
     fetchManagers();
     fetchProjects();
     fetchStats();
+    fetchTasksPerUser();
   }, []);
 
   return (  
@@ -221,6 +190,26 @@ const Dashboard = () => {
             color="text-slate-900"
             bg="bg-slate-50"
           />
+        </div>
+
+        {/* ── ANALYTICS CHARTS ── */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+            <p className="text-xs uppercase tracking-widest font-black text-slate-400 mb-4">Task Status</p>
+            <TaskStatusPie
+              completed={stats.completedTasks}
+              inProgress={stats.inProgressTasks}
+              todo={stats.pendingTasks}
+            />
+          </div>
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+            <p className="text-xs uppercase tracking-widest font-black text-slate-400 mb-4">Project Progress</p>
+            <ProjectProgressBar data={projects} />
+          </div>
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+            <p className="text-xs uppercase tracking-widest font-black text-slate-400 mb-4">Tasks Per Team Member</p>
+            <TasksPerUserBar data={tasksPerUser} />
+          </div>
         </div>
 
         {/* RECENT PROJECTS TABLE */}

@@ -1,17 +1,18 @@
 const express = require("express");
-const cors = require("cors");
+const cors    = require("cors");
+const rateLimit = require("express-rate-limit");
 
 // ROUTES
-const authRoutes = require("./routes/authRoutes");
-const userRoutes = require("./routes/userRoutes");
-const projectRoutes = require("./routes/projectRoutes");
-const taskRoutes = require("./routes/taskRoutes");
-const commentRoutes = require("./routes/commentRoutes");
+const authRoutes         = require("./routes/authRoutes");
+const userRoutes         = require("./routes/userRoutes");
+const projectRoutes      = require("./routes/projectRoutes");
+const taskRoutes         = require("./routes/taskRoutes");
+const commentRoutes      = require("./routes/commentRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
-const dashboardRoutes = require("./routes/dashboardRoutes");
-const logRoutes = require("./routes/logRoutes");
-const userStatusRoutes = require("./routes/userStatusRoutes");
-const auditLogRoutes  = require("./routes/auditLogRoutes");
+const dashboardRoutes    = require("./routes/dashboardRoutes");
+const logRoutes          = require("./routes/logRoutes");
+const userStatusRoutes   = require("./routes/userStatusRoutes");
+const auditLogRoutes     = require("./routes/auditLogRoutes");
 
 const app = express();
 
@@ -47,10 +48,22 @@ app.use(
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true }));
 
+// Rate limit login endpoint — max 10 attempts per 15 minutes per IP
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: { success: false, message: "Too many login attempts. Please try again in 15 minutes." },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
 // ========================
 // ✅ ROUTES
 // ========================
-app.use("/api/auth", authRoutes);
+app.use("/api/auth", (req, res, next) => {
+  if (req.method === "POST" && req.path === "/login") return loginLimiter(req, res, next);
+  next();
+}, authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/projects", projectRoutes);
 app.use("/api/tasks", taskRoutes);

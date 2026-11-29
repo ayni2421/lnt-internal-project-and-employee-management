@@ -1,5 +1,6 @@
+import API_BASE from "../config/api";
+const API_BASE = `${API_BASE}/api`;
 // Task Service - connects to backend /api/tasks and /api/comments
-const API_BASE_URL = process.env.REACT_APP_API_URL || "http://localhost:5000/api";
 
 const getToken = () => localStorage.getItem("authToken");
 
@@ -11,7 +12,7 @@ const headers = () => ({
 // GET all tasks
 export const fetchTasks = async () => {
   try {
-    const res = await fetch(`${API_BASE_URL}/tasks`, { headers: headers() });
+    const res = await fetch(`${API_BASE}/tasks`, { headers: headers() });
     const data = await res.json();
     if (data.success) return { success: true, data: data.tasks };
     return { success: false, message: data.message };
@@ -23,7 +24,7 @@ export const fetchTasks = async () => {
 // GET single task by ID
 export const fetchTaskById = async (id) => {
   try {
-    const res = await fetch(`${API_BASE_URL}/tasks/${id}`, { headers: headers() });
+    const res = await fetch(`${API_BASE}/tasks/${id}`, { headers: headers() });
     const data = await res.json();
     if (data.success) return { success: true, data: data.task };
     return { success: false, message: data.message };
@@ -36,7 +37,7 @@ export const fetchTaskById = async (id) => {
 // body: { title, description, project, assignedTo, priority, dueDate }
 export const createTask = async (taskData) => {
   try {
-    const res = await fetch(`${API_BASE_URL}/tasks`, {
+    const res = await fetch(`${API_BASE}/tasks`, {
       method: "POST",
       headers: headers(),
       body: JSON.stringify(taskData),
@@ -51,7 +52,7 @@ export const createTask = async (taskData) => {
 // PUT update task (Manager/Admin only)
 export const updateTask = async (id, taskData) => {
   try {
-    const res = await fetch(`${API_BASE_URL}/tasks/${id}`, {
+    const res = await fetch(`${API_BASE}/tasks/${id}`, {
       method: "PUT",
       headers: headers(),
       body: JSON.stringify(taskData),
@@ -67,7 +68,7 @@ export const updateTask = async (id, taskData) => {
 // body: { status: "todo" | "in_progress" | "done" }
 export const updateTaskStatus = async (id, status) => {
   try {
-    const res = await fetch(`${API_BASE_URL}/tasks/${id}/status`, {
+    const res = await fetch(`${API_BASE}/tasks/${id}/status`, {
       method: "PUT",
       headers: headers(),
       body: JSON.stringify({ status }),
@@ -82,7 +83,7 @@ export const updateTaskStatus = async (id, status) => {
 // DELETE task (Manager/Admin only)
 export const deleteTask = async (id) => {
   try {
-    const res = await fetch(`${API_BASE_URL}/tasks/${id}`, {
+    const res = await fetch(`${API_BASE}/tasks/${id}`, {
       method: "DELETE",
       headers: headers(),
     });
@@ -96,7 +97,7 @@ export const deleteTask = async (id) => {
 // GET comments for a task
 export const fetchComments = async (taskId) => {
   try {
-    const res = await fetch(`${API_BASE_URL}/comments/${taskId}`, { headers: headers() });
+    const res = await fetch(`${API_BASE}/comments/${taskId}`, { headers: headers() });
     const data = await res.json();
     // backend returns array directly
     if (Array.isArray(data)) return { success: true, data };
@@ -110,7 +111,7 @@ export const fetchComments = async (taskId) => {
 // body: { text: "..." }
 export const addComment = async (taskId, text) => {
   try {
-    const res = await fetch(`${API_BASE_URL}/comments/${taskId}`, {
+    const res = await fetch(`${API_BASE}/comments/${taskId}`, {
       method: "POST",
       headers: headers(),
       body: JSON.stringify({ text }),

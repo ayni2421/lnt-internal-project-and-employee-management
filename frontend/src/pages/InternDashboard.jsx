@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import API_BASE_URL from "../config/api";
 import { Link, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -38,7 +39,7 @@ const InternDashboard = () => {
 
       // 1. Fetch assigned project
       const projectRes = await fetch(
-        `http://localhost:5000/api/projects/assigned`,
+        `${API_BASE_URL}/api/projects/assigned`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -54,7 +55,7 @@ const InternDashboard = () => {
       if (assignedProject) {
         // 2. Fetch tasks for this project
         const tasksRes = await fetch(
-          `http://localhost:5000/api/tasks/project/${assignedProject._id}`,
+          `${API_BASE_URL}/api/tasks/project/${assignedProject._id}`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -94,7 +95,7 @@ const InternDashboard = () => {
       const token = localStorage.getItem("authToken");
       const newStatus = currentStatus === "done" ? "todo" : "done";
 
-      const res = await fetch(`http://localhost:5000/api/tasks/${taskId}/status`, {
+      const res = await fetch(`${API_BASE_URL}/api/tasks/${taskId}/status`, {
         method: "PUT",
         headers: {
           Authorization: `Bearer ${token}`,

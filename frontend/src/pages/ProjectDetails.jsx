@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import API_BASE_URL from "../config/api";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import {
   ChevronLeft,
@@ -45,7 +46,7 @@ const ProjectDetails = () => {
   });
 
   const fetchTasks = async (token) => {
-    const tasksRes = await fetch(`http://localhost:5000/api/tasks/project/${id}`, {
+    const tasksRes = await fetch(`${API_BASE_URL}/api/tasks/project/${id}`, {
       headers: {
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
@@ -56,7 +57,7 @@ const ProjectDetails = () => {
   };
 
   const fetchProject = async (token) => {
-    const projectRes = await fetch(`http://localhost:5000/api/projects/${id}`, {
+    const projectRes = await fetch(`${API_BASE_URL}/api/projects/${id}`, {
       headers: {
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
@@ -67,7 +68,7 @@ const ProjectDetails = () => {
   };
 
   const fetchManagers = async (token) => {
-    const res = await fetch("http://localhost:5000/api/users?role=Manager", {
+    const res = await fetch(`${API_BASE_URL}/api/users?role=Manager`, {
       headers: { Authorization: `Bearer ${token}` },
     });
     const data = await res.json();
@@ -75,7 +76,7 @@ const ProjectDetails = () => {
   };
 
   const fetchAssignableUsers = async (token) => {
-    const res = await fetch("http://localhost:5000/api/users", {
+    const res = await fetch(`${API_BASE_URL}/api/users`, {
       headers: { Authorization: `Bearer ${token}` },
     });
     const data = await res.json();
@@ -165,7 +166,7 @@ const ProjectDetails = () => {
     try {
       setTaskSubmitting(true);
       const token = localStorage.getItem("authToken");
-      const response = await fetch("http://localhost:5000/api/tasks", {
+      const response = await fetch(`${API_BASE_URL}/api/tasks`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -228,7 +229,7 @@ const ProjectDetails = () => {
     try {
       setEditSubmitting(true);
       const token = localStorage.getItem("authToken");
-      const response = await fetch(`http://localhost:5000/api/projects/${id}`, {
+      const response = await fetch(`${API_BASE_URL}/api/projects/${id}`, {
         method: "PUT",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -271,7 +272,7 @@ const ProjectDetails = () => {
     try {
       setMembersSubmitting(true);
       const token = localStorage.getItem("authToken");
-      const res = await fetch(`http://localhost:5000/api/projects/${id}/members`, {
+      const res = await fetch(`${API_BASE_URL}/api/projects/${id}/members`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -296,7 +297,7 @@ const ProjectDetails = () => {
       setMembersSubmitting(true);
       const token = localStorage.getItem("authToken");
       const res = await fetch(
-        `http://localhost:5000/api/projects/${id}/members/${userId}`,
+        `${API_BASE_URL}/api/projects/${id}/members/${userId}`,
         {
           method: "DELETE",
           headers: { Authorization: `Bearer ${token}` },

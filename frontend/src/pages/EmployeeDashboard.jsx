@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import API_BASE_URL from "../config/api";
 import { Link, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -19,7 +20,7 @@ const EmployeeDashboard = () => {
   const fetchTasks = async () => {
     try {
       const token = localStorage.getItem("authToken");
-      const response = await fetch("http://localhost:5000/api/tasks", {
+      const response = await fetch(`${API_BASE_URL}/api/tasks`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },

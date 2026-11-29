@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
+import API_BASE_URL from "../config/api";
 import { ShieldAlert, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 
-const API_BASE_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
 
 const ACTION_STYLE = {
   USER_CREATED:      "bg-green-100 text-green-700",

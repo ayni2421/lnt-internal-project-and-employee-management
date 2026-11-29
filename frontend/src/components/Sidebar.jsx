@@ -1,41 +1,34 @@
 import React, { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
-  LayoutDashboard,
-  Users,
-  UserPlus,
-  User,
-  CheckSquare,
-  FolderOpen,
-  LogOut,
-  Bell,
-  Check,
-  Menu,
-  X,
-  ShieldAlert,
+  LayoutDashboard, Users, UserPlus, User, CheckSquare,
+  FolderOpen, LogOut, Bell, Check, Menu, X, ShieldAlert,
 } from "lucide-react";
-
-const API_BASE_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
+import { useAuth } from "../context/AuthContext";
+import { useSocket } from "../context/SocketContext";
+import API_BASE_URL from "../config/api";
 
 const Sidebar = () => {
-  const location = useLocation();
-  const navigate = useNavigate();
-  const [user, setUser] = useState(null);
+  const location  = useLocation();
+  const navigate  = useNavigate();
+  const { user, token, logout } = useAuth();
+  const { liveNotifs } = useSocket() || {};
   const [showNotifications, setShowNotifications] = useState(false);
-  const [notifications, setNotifications] = useState([]);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [notifications, setNotifications]         = useState([]);
+  const [isMobileMenuOpen, setIsMobileMenuOpen]   = useState(false);
 
+  // Merge live socket notifications into the notification list
   useEffect(() => {
-    try {
-      const userData = JSON.parse(localStorage.getItem("authUser") || "null");
-      setUser(userData);
-    } catch (error) {
-      console.error("Error parsing user data:", error);
-      setUser(null);
+    if (liveNotifs?.length) {
+      setNotifications((prev) => {
+        const ids = new Set(prev.map((n) => n._id));
+        const fresh = liveNotifs.filter((n) => !ids.has(n._id));
+        return [...fresh, ...prev];
+      });
     }
-  }, []);
+  }, [liveNotifs]);
 
-  // Auto-fetch notifications on mount so the badge shows immediately
+  // Auto-fetch notifications on mount + every 30 seconds
   useEffect(() => {
     fetchNotifications();
     // Refresh every 30 seconds
@@ -45,7 +38,6 @@ const Sidebar = () => {
 
   const fetchNotifications = async () => {
     try {
-      const token = localStorage.getItem("authToken");
       const res = await fetch(`${API_BASE_URL}/api/notifications/me`, {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -59,7 +51,6 @@ const Sidebar = () => {
 
   const markNotificationRead = async (id) => {
     try {
-      const token = localStorage.getItem("authToken");
       await fetch(`${API_BASE_URL}/api/notifications/${id}/read`, {
         method: "PUT",
         headers: { Authorization: `Bearer ${token}` },
@@ -222,8 +213,7 @@ const Sidebar = () => {
         <button
           type="button"
           onClick={() => {
-            localStorage.removeItem("authUser");
-            localStorage.removeItem("authToken");
+            logout();
             navigate("/login");
           }}
           className="mt-auto flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all"

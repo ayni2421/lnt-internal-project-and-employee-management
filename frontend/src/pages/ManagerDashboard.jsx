@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import API_BASE_URL from "../config/api";
 import {
   LayoutDashboard,
   Briefcase,
@@ -54,7 +55,7 @@ const ManagerDashboard = () => {
     async (currentUser = authUser) => {
       try {
         const token = localStorage.getItem("authToken");
-        const response = await fetch("http://localhost:5000/api/projects", {
+        const response = await fetch(`${API_BASE_URL}/api/projects`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         const data = await response.json();
@@ -85,7 +86,7 @@ const ManagerDashboard = () => {
     try {
       const token = localStorage.getItem("authToken");
       const response = await fetch(
-        "http://localhost:5000/api/dashboard/stats",
+        `${API_BASE_URL}/api/dashboard/stats`,
         {
           headers: { Authorization: `Bearer ${token}` },
         },
@@ -104,7 +105,7 @@ const ManagerDashboard = () => {
     try {
       const token = localStorage.getItem("authToken");
       const response = await fetch(
-        "http://localhost:5000/api/dashboard/tasks-per-user",
+        `${API_BASE_URL}/api/dashboard/tasks-per-user`,
         {
           headers: { Authorization: `Bearer ${token}` },
         },
@@ -122,7 +123,7 @@ const ManagerDashboard = () => {
   const fetchTasks = useCallback(async () => {
     try {
       const token = localStorage.getItem("authToken");
-      const response = await fetch("http://localhost:5000/api/tasks", {
+      const response = await fetch(`${API_BASE_URL}/api/tasks`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await response.json();
@@ -157,7 +158,7 @@ const ManagerDashboard = () => {
 
     try {
       const token = localStorage.getItem("authToken");
-      const response = await fetch("http://localhost:5000/api/projects", {
+      const response = await fetch(`${API_BASE_URL}/api/projects`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -226,7 +227,7 @@ const ManagerDashboard = () => {
 
     try {
       const token = localStorage.getItem("authToken");
-      const response = await fetch("http://localhost:5000/api/tasks", {
+      const response = await fetch(`${API_BASE_URL}/api/tasks`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

@@ -1,8 +1,7 @@
+import API_BASE_URL from "../config/api";
 // Project Service - API calls for Projects
-// Connects with Yabsra's Project pages
 
-const API_BASE_URL =
-  process.env.REACT_APP_API_URL || "http://localhost:5000/api";
+const API_BASE = `${API_BASE_URL}/api`;
 
 // Get token from localStorage
 const getToken = () => localStorage.getItem("authToken");
@@ -10,7 +9,7 @@ const getToken = () => localStorage.getItem("authToken");
 // Get all projects
 export const fetchProjects = async () => {
   try {
-    const response = await fetch(`${API_BASE_URL}/projects`, {
+    const response = await fetch(`${API_BASE}/projects`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -34,7 +33,7 @@ export const fetchProjects = async () => {
 // Get single project by ID
 export const fetchProjectById = async (projectId) => {
   try {
-    const response = await fetch(`${API_BASE_URL}/projects/${projectId}`, {
+    const response = await fetch(`${API_BASE}/projects/${projectId}`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -67,7 +66,7 @@ export const getProjectName = async (projectId) => {
 // Create new project (Admin/Manager only)
 export const createProject = async (projectData) => {
   try {
-    const response = await fetch(`${API_BASE_URL}/projects`, {
+    const response = await fetch(`${API_BASE}/projects`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
